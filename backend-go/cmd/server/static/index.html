@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Планировщик поездки по Ингушетии</title>
+<meta name="description" content="Опишите поездку обычными словами, и система построит маршрут по Ингушетии с ценой и временем в пути.">
+<meta name="theme-color" content="#2e6a58">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232e6a58'/%3E%3Cpath d='M11 26V10l2-3 2 3v16M17 26V14l2-3 2 3v12' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f5f2ec; --surface: #fffdf9; --ink: #1e2420; --muted: #68706a; --line: #e4ded3;
+  --accent: #2e6a58; --accent-ink: #ffffff; --accent-soft: #e3efe9;
+  --warm: #b3593a; --warm-soft: #f6e5dc;
+  --shadow: 0 1px 2px rgba(30,36,32,.06), 0 10px 28px rgba(30,36,32,.07);
+  --radius: 16px;
+  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121513; --surface: #1a1f1c; --ink: #e9ece7; --muted: #9aa39c; --line: #2a312c;
+    --accent: #6fbf9f; --accent-ink: #0f1a15; --accent-soft: #1f2f28;
+    --warm: #e39a78; --warm-soft: #33241d; --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+/* шапка */
+.hero { padding: 44px 0 24px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--accent); font-weight: 600; letter-spacing: .02em; font-size: .95rem; }
+.brand svg { width: 30px; height: 30px; }
+h1 { font: 600 clamp(1.9rem, 5vw, 2.8rem)/1.12 var(--serif); margin: 14px 0 10px; letter-spacing: -.01em; }
+.lead { color: var(--muted); font-size: 1.08rem; max-width: 56ch; margin: 0; }
+
+/* карточки */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.composer { padding: 18px; margin-top: 8px; }
+.tabs { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 2px; margin-bottom: 14px; }
+.tab { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; color: var(--muted); font-weight: 500; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+textarea#q { width: 100%; min-height: 96px; resize: vertical; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); line-height: 1.5; }
+textarea#q:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.example { border: 1px dashed var(--line); background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: .88rem; text-align: left; }
+.example:hover { color: var(--accent); border-color: var(--accent); }
+.actions { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+.btn { border: 0; border-radius: 12px; padding: 12px 22px; font-weight: 600; background: var(--accent); color: var(--accent-ink); }
+.btn:hover { filter: brightness(1.06); }
+.btn[disabled] { opacity: .55; cursor: progress; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); padding: 8px 14px; font-weight: 500; }
+.hint { color: var(--muted); font-size: .85rem; }
+
+/* форма параметров */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.field label, .field .lbl { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+.field input[type=number], .field select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.seg { display: flex; gap: 6px; }
+.seg label { margin: 0; flex: 1; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; text-align: center; padding: 9px 8px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); cursor: pointer; background: var(--bg); }
+.seg input:checked + span { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wide { grid-column: 1 / -1; }
+.tagpick { display: flex; flex-wrap: wrap; gap: 8px; }
+.tagpick label { margin: 0; }
+.tagpick input { position: absolute; opacity: 0; pointer-events: none; }
+.tagpick span { display: inline-block; padding: 6px 13px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; background: var(--bg); color: var(--muted); font-size: .92rem; }
+.tagpick input:checked + span { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tagpick input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.checks label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ink); font-size: .95rem; }
+.checks small { color: var(--muted); }
+
+/* результат */
+#result { margin: 28px 0 60px; }
+.msg { padding: 22px; }
+.msg h2 { margin: 0 0 8px; font: 600 1.25rem var(--serif); }
+.msg p { margin: 0; white-space: pre-wrap; }
+.msg.warn { border-left: 4px solid var(--warm); }
+.reply { display: flex; gap: 10px; margin-top: 16px; }
+.reply input { flex: 1; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.skeleton { padding: 22px; }
+.skeleton i { display: block; height: 14px; border-radius: 8px; background: linear-gradient(90deg, var(--line), transparent, var(--line)); background-size: 200% 100%; animation: sh 1.4s infinite linear; margin: 12px 0; }
+.skeleton i:nth-child(1) { width: 40%; height: 22px; } .skeleton i:nth-child(3) { width: 85%; } .skeleton i:nth-child(4) { width: 60%; }
+@keyframes sh { to { background-position: -200% 0; } }
+
+.sumhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.sumhead h2 { margin: 0; font: 600 1.5rem var(--serif); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .82rem; font-weight: 500; }
+.chip.warm { background: var(--warm-soft); color: var(--warm); }
+.chip.plain { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.chip svg { width: 14px; height: 14px; }
+
+.vtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.vtab { flex: 1 1 180px; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 14px; }
+.vtab b { display: block; font-weight: 600; }
+.vtab small { color: var(--muted); }
+.vtab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.stat { padding: 14px 16px; }
+.stat .v { font: 600 1.45rem var(--serif); line-height: 1.2; }
+.stat .l { color: var(--muted); font-size: .82rem; }
+.meter { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; margin-top: 8px; }
+.meter i { display: block; height: 100%; background: var(--accent); border-radius: 8px; }
+.meterlbl { color: var(--muted); font-size: .85rem; margin: 6px 2px 0; }
+
+.day { margin-top: 30px; }
+.day > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 12px; }
+.day h3 { margin: 0; font: 600 1.3rem var(--serif); }
+.day .sub { color: var(--muted); font-size: .9rem; }
+.timeline { position: relative; margin-left: 10px; padding-left: 24px; border-left: 2px solid var(--line); }
+.node { position: relative; margin: 0 0 14px; }
+.node::before { content: ""; position: absolute; left: -31px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); }
+.node.hub::before { background: var(--warm); }
+.hubline { color: var(--muted); font-size: .92rem; padding: 6px 0; }
+.leg { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .85rem; margin: 0 0 14px; }
+.leg svg { width: 16px; height: 16px; }
+
+.stop { display: grid; grid-template-columns: 210px 1fr; overflow: hidden; }
+.media { position: relative; min-height: 170px; background: var(--accent-soft); }
+.media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph { position: absolute; inset: 0; display: grid; place-items: end start; padding: 12px; color: rgba(255,255,255,.9); }
+.ph svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 70%; opacity: .35; }
+.credit { position: absolute; right: 6px; bottom: 6px; font-size: .68rem; background: rgba(0,0,0,.55); color: #fff; padding: 2px 7px; border-radius: 6px; max-width: 90%; }
+.credit a { color: inherit; }
+.body { padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 6px; }
+.time { color: var(--accent); font-weight: 600; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.time span { color: var(--muted); font-weight: 400; }
+.body h4 { margin: 0; font: 600 1.18rem/1.25 var(--serif); }
+.body p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
+.more { align-self: flex-start; border: 0; background: none; padding: 4px 0; color: var(--accent); font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+.more svg { width: 16px; height: 16px; transition: transform .2s; }
+.more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.detail { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; display: grid; gap: 8px; font-size: .94rem; }
+.detail .tip { background: var(--warm-soft); color: var(--ink); border-radius: 10px; padding: 8px 12px; font-size: .9rem; }
+.detail .tip b { color: var(--warm); }
+.src { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .85rem; }
+.src a { color: var(--accent); text-underline-offset: 2px; }
+.src .k { color: var(--muted); }
+
+details.fold { margin-top: 26px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+details.fold > summary { cursor: pointer; padding: 13px 16px; font-weight: 500; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "+"; color: var(--muted); font-size: 1.2rem; line-height: 1; }
+details.fold[open] > summary::after { content: "–"; }
+details.fold .inner { padding: 0 16px 14px; color: var(--muted); font-size: .95rem; }
+details.fold ul { margin: 0; padding-left: 18px; } details.fold li { margin: 4px 0; }
+details.fold .pre { white-space: pre-wrap; margin: 0; }
+.foot { color: var(--muted); font-size: .82rem; margin-top: 22px; max-width: 70ch; }
+footer.site { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--muted); font-size: .85rem; }
+
+@media (max-width: 640px) {
+  .hero { padding-top: 28px; }
+  .stop { grid-template-columns: 1fr; }
+  .media { min-height: 150px; height: 150px; }
+  .timeline { margin-left: 6px; padding-left: 18px; }
+  .node::before { left: -25px; }
+  .reply { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="wrap hero">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M11 26V10l2-3 2 3v16M17 26V14l2-3 2 3v12" fill="none" stroke="var(--bg)" stroke-width="2" stroke-linejoin="round"/></svg>
+    Путешествие по Ингушетии
+  </div>
+  <h1>Спланируйте поездку за пару минут</h1>
+  <p class="lead">Расскажите, сколько у вас дней и денег и что хочется увидеть. Мы подберём места, выстроим порядок и посчитаем дорогу.</p>
+</header>
+
+<main class="wrap">
+  <section class="card composer" aria-label="Запрос">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-text" aria-selected="true" aria-controls="pane-text">Своими словами</button>
+      <button class="tab" role="tab" id="tab-form" aria-selected="false" aria-controls="pane-form">По параметрам</button>
+    </div>
+
+    <div id="pane-text" role="tabpanel" aria-labelledby="tab-text">
+      <label for="q" class="hint" style="display:block;margin-bottom:6px">Например: сколько дней, бюджет, на чём едете, что интересно, откуда стартуете</label>
+      <textarea id="q" maxlength="600" placeholder="Два дня, 10 000 рублей, на машине, хочу в горы и посмотреть башни, из Магаса"></textarea>
+      <div class="examples" id="examples"></div>
+    </div>
+
+    <div id="pane-form" role="tabpanel" aria-labelledby="tab-form" hidden>
+      <div class="grid">
+        <div class="field"><label for="f-days">Дней</label><select id="f-days"></select></div>
+        <div class="field"><label for="f-budget">Бюджет, ₽</label><input id="f-budget" type="number" min="500" step="500" value="10000"></div>
+        <div class="field"><label for="f-people">Человек</label><input id="f-people" type="number" min="1" max="20" value="2"></div>
+        <div class="field"><label for="f-hub">Откуда стартуете</label><select id="f-hub"></select></div>
+        <div class="field"><label for="f-month">Месяц поездки</label><select id="f-month"></select></div>
+        <div class="field"><span class="lbl">Транспорт</span>
+          <div class="seg" id="f-transport">
+            <label><input type="radio" name="transport" value="car" checked><span>Машина</span></label>
+            <label><input type="radio" name="transport" value="taxi"><span>Такси</span></label>
+          </div>
+        </div>
+        <div class="field wide"><span class="lbl">Что интересно</span><div class="tagpick" id="f-tags"></div></div>
+        <div class="field wide checks">
+          <label><input type="checkbox" id="f-permit"> Есть пропуск в приграничную зону <small>(нужен для Джейрахского района)</small></label>
+          <label><input type="checkbox" id="f-kids"> Едем с детьми</label>
+          <label><input type="checkbox" id="f-return" checked> Возвращаться на ночь в точку старта</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="go" type="button">Построить маршрут</button>
+      <span class="hint" id="go-hint">Ctrl + Enter тоже работает</span>
+    </div>
+  </section>
+
+  <section id="result" aria-live="polite"></section>
+</main>
+
+<footer class="site"><div class="wrap">Время в пути и цены ориентировочные: они рассчитаны по нашей базе мест и могут отличаться от реальных. Перед поездкой проверьте часы работы и правила въезда в приграничную зону.</div></footer>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- настройки: поменяйте адреса, если у вас другие маршруты ---------- */
+const API = { meta: '/api/meta', plan: '/api/plan', info: 'places_info.json' };
+const TIMEOUT_MS = 100000;
+
+const EXAMPLES = [
+  '2 дня, 10 000 ₽, на машине, горы и башни, июль, есть пропуск, из Магаса',
+  '1 день, 3000 рублей, из Магаса, история и музеи',
+  '3 дня, 15 000 ₽, с детьми, на такси, природа, август, из Назрани, пропуск есть',
+];
+const VARIANTS = {
+  balanced: { title: 'Сбалансированный', hint: 'золотая середина' },
+  cheap: { title: 'Дешёвый', hint: 'минимум расходов' },
+  fast: { title: 'Быстрый', hint: 'меньше времени в дороге' },
+};
+const REASONS = {
+  permit: 'нужен пропуск в приграничную зону', season: 'сейчас не сезон', budget: 'не хватило бюджета',
+  time: 'не хватило времени', closed: 'в это время закрыто',
+};
+const MODES = { car: 'на машине', taxi: 'на такси' };
+const MONTHS = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const THEME = { 'башни': ['#5d564b','#a89c86'], 'горы': ['#2f5d66','#86b3b0'], 'природа': ['#356244','#9cc79a'],
+  'история': ['#7d5f3b','#cfb08a'], 'музей': ['#5d4560','#b79bb8'], 'религия': ['#28615c','#8cc4bd'], 'с_детьми': ['#a8532f','#e8b08f'] };
+const PLACE_THEME = { p04: 'башни', p05: 'история', p06: 'религия', p07: 'музей', p08: 'история', p09: 'музей', p10: 'религия',
+  p13: 'горы', p14: 'башни', p15: 'природа', p16: 'природа', p17: 'башни', p18: 'башни', p19: 'башни', p20: 'религия', p21: 'башни' };
+
+const ICON = {
+  car: '<path d="M5 16V12l2-5h10l2 5v4M3 16h18M7 19v-3M17 19v-3"/><circle cx="8" cy="13" r=".9"/><circle cx="16" cy="13" r=".9"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  rub: '<path d="M9 20V5h5a3.5 3.5 0 010 7H7M7 16h8"/>',
+  chev: '<path d="M6 9l6 6 6-6"/>',
+  home: '<path d="M4 11l8-7 8 7M6 10v10h12V10"/>',
+};
+function icon(name) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
+  s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+  s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICON[name];   // только наши константы
+  return s;
+}
+
+/* ---------- утилиты ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const rub = n => Math.round(n).toLocaleString('ru-RU') + '\u00a0₽';
+function dur(min) {
+  min = Math.round(min);
+  const hh = Math.floor(min / 60), mm = min % 60;
+  return hh ? (mm ? `${hh}\u00a0ч ${mm}\u00a0мин` : `${hh}\u00a0ч`) : `${mm}\u00a0мин`;
+}
+const toMin = t => { const [a, b] = String(t).split(':'); return (+a) * 60 + (+b); };
+const safeUrl = u => (typeof u === 'string' && /^https:\/\//i.test(u)) ? u : null;
+
+const state = { meta: null, info: {}, lastText: '', mode: 'text', data: null, variant: null, busy: false };
+
+/* ---------- загрузка справочников ---------- */
+async function loadMeta() {
+  try {
+    const r = await fetch(API.meta); if (!r.ok) throw new Error(r.status);
+    state.meta = await r.json();
+  } catch (e) { state.meta = null; }
+  try {
+    const r = await fetch(API.info); if (r.ok) state.info = (await r.json()).places || {};
+  } catch (e) { state.info = {}; }
+  buildForm();
+}
+
+function buildForm() {
+  const m = state.meta;
+  const days = $('#f-days'), hub = $('#f-hub'), month = $('#f-month'), tags = $('#f-tags');
+  const dmax = m ? m.days_max : 7, dmin = m ? m.days_min : 1;
+  for (let d = dmin; d <= dmax; d++) days.append(h('option', { value: d, text: d, selected: d === 2 }));
+  MONTHS.forEach((n, i) => month.append(h('option', { value: i + 1, text: n[0].toUpperCase() + n.slice(1), selected: i === new Date().getMonth() })));
+  if (m) {
+    m.hubs.forEach(x => hub.append(h('option', { value: x.id, text: x.name })));
+    m.tags.forEach(t => tags.append(h('label', {}, h('input', { type: 'checkbox', value: t }), h('span', { text: t.replace('_', ' ') }))));
+  } else {
+    hub.append(h('option', { value: '', text: 'не удалось загрузить' }));
+  }
+}
+
+/* ---------- вкладки и примеры ---------- */
+function setMode(mode) {
+  state.mode = mode;
+  for (const [id, m] of [['tab-text', 'text'], ['tab-form', 'form']]) $('#' + id).setAttribute('aria-selected', String(m === mode));
+  $('#pane-text').hidden = mode !== 'text'; $('#pane-form').hidden = mode !== 'form';
+  $('#go-hint').hidden = mode !== 'text';
+}
+$('#tab-text').addEventListener('click', () => setMode('text'));
+$('#tab-form').addEventListener('click', () => setMode('form'));
+EXAMPLES.forEach(t => $('#examples').append(h('button', { class: 'example', type: 'button', text: t, onclick: () => { $('#q').value = t; $('#q').focus(); } })));
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(); });
+$('#go').addEventListener('click', () => submit());
+
+/* ---------- отправка ---------- */
+function formRequest() {
+  const budget = +$('#f-budget').value;
+  if (!(budget > 0)) return { error: 'Укажите бюджет больше нуля.' };
+  if (!$('#f-hub').value) return { error: 'Не выбрана точка старта.' };
+  return { request: {
+    days: +$('#f-days').value, budget_rub: budget, people: Math.max(1, +$('#f-people').value || 1),
+    start_hub_id: $('#f-hub').value, month: +$('#f-month').value,
+    transport: (document.querySelector('input[name=transport]:checked') || {}).value || 'car',
+    interests: [...document.querySelectorAll('#f-tags input:checked')].map(i => i.value),
+    has_permit: $('#f-permit').checked, with_children: $('#f-kids').checked, return_to_hub: $('#f-return').checked,
+  } };
+}
+
+async function submit(extraText) {
+  if (state.busy) return;
+  let body;
+  if (extraText !== undefined) {                       // ответ на уточняющий вопрос
+    body = { text: (state.lastText + '. ' + extraText).slice(0, 600) };
+    state.lastText = body.text;
+  } else if (state.mode === 'text') {
+    const t = $('#q').value.trim();
+    if (!t) { showMessage({ status: 'error', message: 'Напишите, что вы хотите: сроки, бюджет, интересы.' }); return; }
+    body = { text: t }; state.lastText = t;
+  } else {
+    const f = formRequest();
+    if (f.error) { showMessage({ status: 'error', message: f.error }); return; }
+    body = { request: f.request };
+  }
+  setBusy(true);
+  showLoading();
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const r = await fetch(API.plan, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal });
+    let data = null; try { data = await r.json(); } catch (e) { /* не JSON */ }
+    if (!data) data = { status: 'error', message: `Сервер ответил ошибкой (${r.status}). Попробуйте позже.` };
+    render(data);
+  } catch (e) {
+    render({ status: 'error', message: e.name === 'AbortError'
+      ? 'Сервис отвечает слишком долго. Попробуйте ещё раз или задайте параметры вручную.'
+      : 'Нет связи с сервером. Проверьте подключение и попробуйте снова.' });
+  } finally { clearTimeout(timer); setBusy(false); }
+}
+function setBusy(b) { state.busy = b; $('#go').disabled = b; $('#go').textContent = b ? 'Строим маршрут…' : 'Построить маршрут'; }
+
+/* ---------- отрисовка ---------- */
+function showLoading() {
+  $('#result').replaceChildren(h('div', { class: 'card skeleton', role: 'status' },
+    h('i'), h('i'), h('i'), h('i'),
+    h('div', { class: 'hint', text: 'Подбираем места и считаем дорогу. Если запрос разбирает языковая модель, это может занять до минуты.' })));
+}
+function showMessage(data) { $('#result').replaceChildren(messageCard(data)); }
+
+function messageCard(data) {
+  const titles = { need_clarification: 'Нужно уточнить', no_route: 'Маршрут не построен', error: 'Не получилось' };
+  const card = h('div', { class: 'card msg' + (data.status === 'ok' ? '' : ' warn') },
+    h('h2', { text: titles[data.status] || 'Ответ' }), h('p', { text: data.message || '' }));
+  if (data.status === 'need_clarification' && state.lastText) {
+    const inp = h('input', { type: 'text', placeholder: 'Например: 2 дня, 8000 рублей, из Магаса', 'aria-label': 'Ваш ответ', maxlength: 300 });
+    const send = () => { const v = inp.value.trim(); if (v) submit(v); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+    card.append(h('div', { class: 'reply' }, inp, h('button', { class: 'btn', type: 'button', text: 'Отправить', onclick: send })));
+  }
+  const skipped = (data.plan && data.plan.skipped) || [];
+  if (data.status === 'no_route' && skipped.length) card.append(skippedFold(skipped, 'Что не подошло'));
+  return card;
+}
+
+function render(data) {
+  state.data = data;
+  const root = $('#result');
+  if (data.status !== 'ok' || !data.plan || !data.plan.variants || !data.plan.variants.length) { showMessage(data); return; }
+  const order = ['balanced', 'cheap', 'fast'];
+  const variants = [...data.plan.variants].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+  state.variant = variants[0].type;
+  const req = (data.parsed && data.parsed.request) || {};
+
+  const chips = [];
+  if (req.days) chips.push(`${req.days} ${req.days === 1 ? 'день' : req.days < 5 ? 'дня' : 'дней'}`);
+  if (req.budget_rub) chips.push('бюджет ' + rub(req.budget_rub));
+  if (req.people > 1) chips.push(`${req.people} чел.`);
+  if (req.transport) chips.push(MODES[req.transport] || req.transport);
+  if (req.month) chips.push(MONTHS[req.month - 1]);
+
+  const panel = h('div', { id: 'panel' });
+  const tabs = h('div', { class: 'vtabs', role: 'tablist' }, variants.map(v => {
+    const meta = VARIANTS[v.type] || { title: v.type, hint: '' };
+    return h('button', { class: 'vtab', role: 'tab', type: 'button', 'data-v': v.type, 'aria-selected': String(v.type === state.variant),
+      onclick: () => { state.variant = v.type; tabs.querySelectorAll('.vtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v.type))); drawVariant(panel, v, req); } },
+      h('b', { text: meta.title }), h('small', { text: `${rub(v.totals.cost_rub)} · ${dur(v.totals.time_min)}` }));
+  }));
+
+  const nar = data.message ? h('details', { class: 'fold' }, h('summary', { text: 'Текстовый пересказ' }),
+    h('div', { class: 'inner' }, h('p', { class: 'pre', text: data.message }),
+      h('p', { class: 'hint', style: 'margin-top:8px', text: data.message_source === 'llm' ? 'Текст составила языковая модель, мы проверили его по данным маршрута.' : 'Шаблонный текст, составлен автоматически по данным маршрута.' }))) : null;
+
+  root.replaceChildren(
+    h('div', { class: 'sumhead' }, h('h2', { text: 'Маршрут готов' }), h('div', { class: 'chips' }, chips.map(c => h('span', { class: 'chip plain', text: c })))),
+    tabs, panel, nar,
+    h('p', { class: 'foot', text: 'Порядок мест подобран автоматически: мы учитываем бюджет, часы работы, сезон и необходимость пропуска. Данные о переездах оценочные.' }));
+  drawVariant(panel, variants[0], req);
+}
+
+function drawVariant(panel, v, req) {
+  const t = v.totals, budget = +req.budget_rub || 0;
+  const stats = h('div', { class: 'stats' },
+    stat(String(t.places_count), t.places_count === 1 ? 'место' : 'мест в маршруте'),
+    stat(dur(t.time_min), 'всего, с дорогой и осмотром'),
+    stat(rub(t.cost_rub), `билеты ${rub(t.tickets_rub)} · дорога ${rub(t.transport_rub)}`));
+  const parts = [stats];
+  if (budget > 0) {
+    const pct = Math.min(100, Math.round(t.cost_rub / budget * 100));
+    parts.push(h('div', { class: 'meter', role: 'img', 'aria-label': `Потрачено ${pct}% бюджета` }, h('i', { style: `width:${pct}%` })),
+      h('div', { class: 'meterlbl', text: `Из бюджета ${rub(budget)} останется ${rub(Math.max(0, budget - t.cost_rub))}` }));
+  }
+  const hubName = hubLabel(req.start_hub_id);
+  v.days.forEach(d => parts.push(dayBlock(d, req, hubName)));
+  if (v.skipped && v.skipped.length) parts.push(skippedFold(v.skipped, 'Не вошло в маршрут'));
+  panel.replaceChildren(...parts);
+}
+const stat = (v, l) => h('div', { class: 'card stat' }, h('div', { class: 'v', text: v }), h('div', { class: 'l', text: l }));
+function hubLabel(id) {
+  const x = state.meta && state.meta.hubs && state.meta.hubs.find(i => i.id === id);
+  return x ? x.name : 'точка старта';
+}
+
+function dayBlock(d, req, hubName) {
+  const start = req.day_start_time || '09:00';
+  const tl = h('div', { class: 'timeline' });
+  tl.append(h('div', { class: 'node hub' }, h('div', { class: 'hubline', text: `Старт: ${hubName}, ${start}` })));
+  d.stops.forEach(s => {
+    const tr = s.travel_from_prev;
+    tl.append(h('div', { class: 'leg' }, icon('car'), `${MODES[tr.mode] || tr.mode}, ${dur(tr.time_min)}, ${rub(tr.cost_rub)}`));
+    tl.append(h('div', { class: 'node' }, stopCard(s, req)));
+  });
+  if (d.return_leg) {
+    tl.append(h('div', { class: 'leg' }, icon('home'), `Обратно в ${hubName}: ${dur(d.return_leg.time_min)}, ${rub(d.return_leg.cost_rub)}`));
+    tl.append(h('div', { class: 'node hub' }, h('div', { class: 'hubline', text: `Конец дня: около ${d.end_time}` })));
+  } else {
+    tl.append(h('div', { class: 'node hub' }, h('div', { class: 'hubline', text: `Конец осмотра: около ${d.end_time}` })));
+  }
+  return h('section', { class: 'day' },
+    h('header', {}, h('h3', { text: `День ${d.day}` }),
+      h('span', { class: 'sub', text: `${dur(d.day_total.time_min)} · ${rub(d.day_total.cost_rub)}` })), tl);
+}
+
+function stopCard(s, req) {
+  const info = state.info[s.place_id] || {};
+  const minutes = toMin(s.leave) - toMin(s.arrive);
+  const price = s.price_rub ? `${rub(s.price_rub)}${req.people > 1 ? ' за всех' : ''}` : 'вход бесплатный';
+  const hasMore = info.history || info.tip || (info.sources && info.sources.length);
+
+  const body = h('div', { class: 'body' },
+    h('div', { class: 'time' }, `${s.arrive} – ${s.leave}`, h('span', { text: ` · осмотр ${dur(minutes)}` })),
+    h('h4', { text: s.name }),
+    h('div', { class: 'chips' }, h('span', { class: 'chip' + (s.price_rub ? ' warm' : ''), text: price })),
+    info.summary ? h('p', { text: info.summary }) : null);
+
+  if (hasMore) {
+    const detail = h('div', { class: 'detail', hidden: true },
+      info.history ? h('div', { text: info.history }) : null,
+      info.tip ? h('div', { class: 'tip' }, h('b', { text: 'Совет: ' }), info.tip) : null,
+      sourcesBlock(info.sources));
+    const btn = h('button', { class: 'more', type: 'button', 'aria-expanded': 'false' }, 'Подробнее', icon('chev'));
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open)); detail.hidden = open;
+    });
+    body.append(btn, detail);
+  }
+  return h('article', { class: 'card stop' }, mediaBlock(s.place_id, info), body);
+}
+
+function sourcesBlock(list) {
+  const links = (list || []).map(x => ({ t: x.title, u: safeUrl(x.url) })).filter(x => x.u);
+  if (!links.length) return null;
+  return h('div', { class: 'src' }, h('span', { class: 'k', text: 'Источники:' }),
+    links.map(x => h('a', { href: x.u, target: '_blank', rel: 'noopener noreferrer', text: x.t })));
+}
+
+function mediaBlock(id, info) {
+  const wrap = h('div', { class: 'media' });
+  const theme = THEME[PLACE_THEME[id]] || ['#2e6a58', '#8fc2ad'];
+  const ph = h('div', { class: 'ph', style: `background:linear-gradient(145deg, ${theme[0]}, ${theme[1]})` });
+  const mtn = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  mtn.setAttribute('viewBox', '0 0 200 100'); mtn.setAttribute('preserveAspectRatio', 'none'); mtn.setAttribute('aria-hidden', 'true');
+  mtn.innerHTML = '<path fill="#fff" d="M0 100V72l38-34 26 22 42-52 38 46 20-14 36 30v30z"/>';
+  ph.append(mtn);
+  wrap.append(ph);
+  const src = info.image && /^(img\/|\/img\/|https:\/\/)/.test(info.image) ? info.image : null;
+  if (src) {
+    const img = h('img', { src, alt: '', loading: 'lazy' });
+    img.addEventListener('error', () => img.remove());       // нет файла: остаётся заставка
+    wrap.append(img);
+    if (info.image_credit) {
+      const cu = safeUrl(info.image_credit_url);
+      wrap.append(h('div', { class: 'credit' }, 'Фото: ', cu ? h('a', { href: cu, target: '_blank', rel: 'noopener noreferrer', text: info.image_credit }) : info.image_credit));
+    }
+  }
+  return wrap;
+}
+
+function skippedFold(list, title) {
+  return h('details', { class: 'fold' }, h('summary', { text: `${title} (${list.length})` }),
+    h('div', { class: 'inner' }, h('ul', {}, list.map(s => h('li', { text: `${s.name}: ${REASONS[s.reason] || s.reason}` })))));
+}
+
+loadMeta();
+})();
+</script>
+</body>
+</html>

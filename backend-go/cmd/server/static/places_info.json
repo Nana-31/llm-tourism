@@ -1,0 +1,258 @@
+{
+  "_comment": "Справки по местам. Ключ = id из places.csv. Фото: положите файл в static/img/<id>.jpg и укажите image, image_credit, image_credit_url.",
+  "places": {
+    "p01": {
+      "summary": "Столица Ингушетии, один из самых молодых городов России. Основан в 1994 году, а название переводят как «место солнца».",
+      "sources": [
+        {
+          "title": "Tripster: что посмотреть в Ингушетии",
+          "url": "https://experience.tripster.ru/articles/ingushetiya/"
+        }
+      ],
+      "image": "/img/17.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p02": {
+      "summary": "До появления Магаса в 1994 году именно Назрань была административным центром республики. Крупнейший город с гостиницами и кафе.",
+      "sources": [
+        {
+          "title": "Tripster: что посмотреть в Ингушетии",
+          "url": "https://experience.tripster.ru/articles/ingushetiya/"
+        }
+      ],
+      "image": "/img/18.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p04": {
+      "summary": "Стометровая башня в центре Магаса. Это современная постройка в стиле средневековых ингушских башен, только примерно вчетверо выше.",
+      "history": "Башню возвели в 2013 году, проект архитектора Сергея Ткаченко. На высоте 85 метров устроена смотровая площадка со стеклянным полом, а внутри работает музей. Рядом разбит парк «Шёлковый путь».",
+      "tip": "Лучше подниматься в ясную погоду: с площадки видно город и далёкие горы.",
+      "sources": [
+        {
+          "title": "Википедия: Tower of Concord",
+          "url": "https://wikipedia.com/wiki/Tower_of_Concord"
+        },
+        {
+          "title": "Tutu.ru: Магас",
+          "url": "https://www.tutu.ru/geo/rossiya/kurort/magas/"
+        }
+      ],
+      "image": "/img/10.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p05": {
+      "summary": "Триумфальная арка на въезде в Магас. Над арками устроена обзорная площадка.",
+      "history": "Высота сооружения около 18 метров. С площадки видны город и Башня Согласия, а в ясную погоду горы вдали.",
+      "sources": [
+        {
+          "title": "Tripster: что посмотреть в Ингушетии",
+          "url": "https://experience.tripster.ru/articles/ingushetiya/"
+        },
+        {
+          "title": "Tutu.ru: Магас",
+          "url": "https://www.tutu.ru/geo/rossiya/kurort/magas/"
+        }
+      ],
+      "image": "/img/11.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p06": {
+      "summary": "Крупная соборная мечеть, одна из главных достопримечательностей Магаса.",
+      "history": "Перед поездкой стоит уточнить, можно ли зайти внутрь: по состоянию на 2024 год вход был закрыт, мечеть ещё достраивали.",
+      "tip": "Для женщин нужны платок и закрытая одежда.",
+      "sources": [
+        {
+          "title": "Т—Ж: достопримечательности Магаса",
+          "url": "https://t-j.ru/dostoprimechatelnosti-magas/"
+        },
+        {
+          "title": "Tutu.ru: Магас",
+          "url": "https://www.tutu.ru/geo/rossiya/kurort/magas/"
+        }
+      ],
+      "image": "/img/12.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p07": {
+      "summary": "Мемориал и музей, посвящённые репрессированным народам России.",
+      "history": "Это первый на Северном Кавказе музей, который рассказывает об истории и трагедии репрессированных народов страны. Территория мемориала открыта свободно, график музея стоит уточнить заранее.",
+      "sources": [
+        {
+          "title": "Экскурсия по Магасу и Назрани",
+          "url": "https://horosho-tam.ru/rossiya/magas/ekskursiya/magas-i-nazran-dve-stolitsy-ingushetii"
+        }
+      ],
+      "image": "/img/13.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p08": {
+      "summary": "Крепость начала XIX века, памятник эпохи завоевания Кавказа. Расположена рядом с трассой.",
+      "sources": [
+        {
+          "title": "Экскурсия по Магасу и Назрани",
+          "url": "https://horosho-tam.ru/rossiya/magas/ekskursiya/magas-i-nazran-dve-stolitsy-ingushetii"
+        }
+      ],
+      "image": "/img/14.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p09": {
+      "summary": "Краеведческий музей в центре Назрани: история и культура ингушей.",
+      "tip": "График работы лучше уточнить по телефону: в источниках выходные указаны по-разному.",
+      "image": "/img/15.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p10": {
+      "summary": "Один из старейших мусульманских памятников Северного Кавказа, склеп у села Плиево.",
+      "history": "Надпись над входом датирует постройку 808 годом хиджры, то есть 1405–1406 годами, и называет имя погребённого: Бек-Султан. Предания о мавзолее разные, а о происхождении того, кто в нём похоронен, учёные спорят до сих пор.",
+      "sources": [
+        {
+          "title": "Кавказский узел: Борга-Каш",
+          "url": "https://eng.kavkaz-uzel.media/articles/1012"
+        },
+        {
+          "title": "Ancient History Sites: Borga-Kash",
+          "url": "https://www.ancient-history-sites.com/?p=231048"
+        }
+      ],
+      "image": "/img/16.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p13": {
+      "summary": "Всесезонный курорт в Джейрахском ущелье. Здесь есть канатная дорога, а рядом Ляжгинский водопад и башенный комплекс Эрзи.",
+      "history": "Курорт работает с 1920-х годов и традиционно известен как место отдыха и лечения. Особенно хорош чистый хвойный воздух.",
+      "sources": [
+        {
+          "title": "KudaGo: 10 причин поехать в Ингушетию",
+          "url": "https://kudago.com/all/list/10-prichin-poehat-v-ingushetiyu/"
+        },
+        {
+          "title": "OneTwoTrip: горная Ингушетия",
+          "url": "https://www.onetwotrip.com/ru/blog/russian-federation/five-reasons-to-visit-ingushetia"
+        }
+      ],
+      "image": "/img/6.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p14": {
+      "summary": "Один из самых известных башенных комплексов Ингушетии, расположен на территории заповедника «Эрзи».",
+      "history": "Здесь нашли бронзового орла Сулеймана: это самый древний точно датированный бронзовый ближневосточный предмет после появления ислама. Как он попал в горы, неизвестно, сейчас фигурка хранится в Эрмитаже. Башни недавно реставрировали, но из-за цементной кладки они во многом потеряли первоначальный вид.",
+      "tip": "Экологический сбор оплачивается один раз при въезде на территорию заповедника.",
+      "sources": [
+        {
+          "title": "Радио Свобода: храмы и башни Ингушетии",
+          "url": "https://www.svoboda.org/a/hramy-i-bashni-ingushetia/28609846.html"
+        }
+      ],
+      "image": "/img/5.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p15": {
+      "summary": "Водопад, который стекает со Столовой горы в самом начале Джейрахского ущелья.",
+      "history": "Водопад носит имя Дмитрия Менделеева: учёный побывал здесь летом 1880 года во главе геологической экспедиции.",
+      "sources": [
+        {
+          "title": "OneTwoTrip: горная Ингушетия",
+          "url": "https://www.onetwotrip.com/ru/blog/russian-federation/five-reasons-to-visit-ingushetia"
+        }
+      ],
+      "image": "/img/8.png",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p16": {
+      "summary": "Один из крупнейших водопадов Ингушетии, каскад в лесистом ущелье недалеко от Армхи.",
+      "history": "Высоту называют по-разному: от 18 до 20 метров. Приходить можно в любое время года, зимой струи замерзают, и это тоже красиво.",
+      "sources": [
+        {
+          "title": "Яндекс Путешествия: достопримечательности Ингушетии",
+          "url": "https://travel.yandex.ru/journal/devyat-samyh-krasivyh-dostoprimechatelnostey-ingushetii/"
+        },
+        {
+          "title": "OneTwoTrip: горная Ингушетия",
+          "url": "https://www.onetwotrip.com/ru/blog/russian-federation/five-reasons-to-visit-ingushetia"
+        }
+      ],
+      "image": "/img/7.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p17": {
+      "summary": "Башенный комплекс замкового типа в Таргимской котловине, на правом берегу реки Ассы.",
+      "history": "По легенде, в котловине жил Альберд и его сыновья Эги, Таргим и Хамхи, и их именами названы три башенных селения. Жители окончательно покинули их только в 1944 году, во время депортации. В новостях сообщали о начале реставрации комплекса.",
+      "sources": [
+        {
+          "title": "Радио Свобода: храмы и башни Ингушетии",
+          "url": "https://www.svoboda.org/a/hramy-i-bashni-ingushetia/28609846.html"
+        },
+        {
+          "title": "Вестник Кавказа: реставрация «Таргима»",
+          "url": "https://vestikavkaza.ru/news/v-ingusetii-nacali-vosstanavlivat-basennyj-kompleks-targim.html"
+        }
+      ],
+      "image": "/img/3.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p18": {
+      "summary": "Башенное селение рядом с Таргимом и Эгикалом. По легенде, названо в честь сына Альберда.",
+      "history": "Вместе с Таргимом и Эгикалом образует группу башенных селений, о происхождении которых рассказывают одну и ту же легенду.",
+      "sources": [
+        {
+          "title": "Радио Свобода: храмы и башни Ингушетии",
+          "url": "https://www.svoboda.org/a/hramy-i-bashni-ingushetia/28609846.html"
+        }
+      ],
+      "image": "/img/4.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p19": {
+      "summary": "Самое крупное из башенных селений Таргимской котловины, на склоне горы Цей-Лоам.",
+      "history": "Название селения связывают с Эги, одним из сыновей Альберда по легенде. Башни стоят на склоне над Ассинским ущельем, а жители окончательно покинули селение только в 1944 году.",
+      "tip": "Подъём к башням занимает примерно 30–60 минут, нужна удобная обувь.",
+      "sources": [
+        {
+          "title": "Радио Свобода: храмы и башни Ингушетии",
+          "url": "https://www.svoboda.org/a/hramy-i-bashni-ingushetia/28609846.html"
+        },
+        {
+          "title": "Экскурсия по горной Ингушетии",
+          "url": "https://horosho-tam.ru/rossiya/kislovodsk/ekskursiya/gornaya-ingushetiya-iz-kislovodska-v"
+        }
+      ],
+      "image": "/img/2.jpg",
+      "image_credit": "Wikimedia Commons"
+      
+    },
+    "p20": {
+      "summary": "Один из древнейших христианских храмов на территории России, в Ассинском ущелье.",
+      "history": "Древнейшую часть относят к VIII–IX векам, позднее на старом основании построили церковь. До депортации ингушей храм оставался духовным центром горной Ингушетии: здесь собирался совет старейшин Мехк-кхел. Название толкуют по-разному, например как «Наша вера». В 2012 году здесь впервые за сто с лишним лет прошло богослужение.",
+      "sources": [
+        {
+          "title": "Азбука паломника: Тхаба-Ерды",
+          "url": "https://azbyka.ru/palomnik/%D0%A5%D1%80%D0%B0%D0%BC_%D0%A2%D1%85%D0%B0%D0%B1%D0%B0-%D0%95%D1%80%D0%B4%D1%8B"
+        },
+        {
+          "title": "Чахкиев А. У.: храм Тхаба-Ерды (Кунсткамера)",
+          "url": "https://lib.kunstkamera.ru/files/lib/978-5-88431-234-0/978-5-88431-234-0_18.pdf"
+        }
+      ],
+      "image": "/img/9.jpg",
+      "image_credit": "Wikimedia Commons"
+    },
+    "p21": {
+      "summary": "Главная визитная карточка Ингушетии: башни на скалах в ущелье реки Гулойхи.",
+      "history": "Название переводится как «место боевых башен». Комплекс входит в Джейрахско-Ассинский музей-заповедник и был финалистом конкурса «Семь чудес России» в 2008 году, а в 2010 году Банк России выпустил в его честь серебряную монету. Башни традиционно связывают с родовыми башнями тейпа Оздой.",
+      "tip": "От КПП заповедника около 3,5 км, дальше примерно 5,5 км по грунтовке. Закладывайте больше времени.",
+      "sources": [
+        {
+          "title": "Википедия: Vovnushki",
+          "url": "https://www.wikipedia.org/wiki/Vovnushki"
+        },
+        {
+          "title": "Радио Свобода: храмы и башни Ингушетии",
+          "url": "https://www.svoboda.org/a/hramy-i-bashni-ingushetia/28609846.html"
+        }
+      ],
+      "image": "/img/1.jpg",
+      "image_credit": "Wikimedia Commons"
+    }
+  }
+}
